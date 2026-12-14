@@ -10,23 +10,30 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
 <script>
 (function (f, b, e, v, n, t, s) {
-  if (!f.fbq) {
-    n = f.fbq = function () {
-      n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
-    };
-    if (!f._fbq) f._fbq = n;
-    n.push = n;
-    n.loaded = true;
-    n.version = '2.0';
-    n.queue = [];
-    t = b.createElement(e);
-    t.async = true;
-    t.src = v;
-    s = b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t, s);
+  var parentOwnsPixel = false;
+  try {
+    parentOwnsPixel = f.parent !== f && f.parent.__SCAC_META_PIXEL_OWNER === true;
+  } catch (error) {
+    // A standalone or cross-origin document initializes its own pixel below.
   }
 
-  if (!f.__SCAC_META_PIXEL_INITIALIZED) {
+  if (!parentOwnsPixel && !f.__SCAC_META_PIXEL_INITIALIZED) {
+    if (!f.fbq) {
+      n = f.fbq = function () {
+        n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+      };
+      if (!f._fbq) f._fbq = n;
+      n.push = n;
+      n.loaded = true;
+      n.version = '2.0';
+      n.queue = [];
+      t = b.createElement(e);
+      t.async = true;
+      t.src = v;
+      s = b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t, s);
+    }
+
     f.fbq('init', '1721500886195229');
     f.fbq('track', 'PageView');
     f.fbq('track', 'ViewContent', {
@@ -3555,9 +3562,21 @@ details.faq p{margin-top:12px;color:var(--muted-foreground)}
     var purchaseLink = target && target.closest
       ? target.closest('a.buy, button.buy')
       : null;
+    if (!purchaseLink) return;
 
-    if (purchaseLink && typeof window.fbq === 'function') {
-      window.fbq('track', 'InitiateCheckout', {
+    var tracker = window.fbq;
+    if (typeof tracker !== 'function') {
+      try {
+        if (window.parent !== window && window.parent.__SCAC_META_PIXEL_OWNER) {
+          tracker = window.parent.fbq;
+        }
+      } catch (error) {
+        // Keep normal checkout navigation working if the parent is inaccessible.
+      }
+    }
+
+    if (typeof tracker === 'function') {
+      tracker('track', 'InitiateCheckout', {
         content_name: 'Sing Confidently at Church',
         value: 14.90,
         currency: 'USD'
