@@ -1,7 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
-export const Route = createFileRoute("/access")({ component: AccessPage });
+export const Route = createFileRoute("/access")({
+  head: () => ({
+    meta: [
+      { title: "Access Your App — Sing Confidently at Church" },
+      {
+        name: "description",
+        content:
+          "Access your Sing Confidently at Church practice app after your purchase is approved. Enter the email address used at checkout to continue.",
+      },
+      { property: "og:title", content: "Access Your App — Sing Confidently at Church" },
+      {
+        property: "og:description",
+        content:
+          "Access your Sing Confidently at Church practice app after your purchase is approved. Enter the email address used at checkout to continue.",
+      },
+    ],
+  }),
+  component: AccessPage,
+});
 
 function AccessPage() {
   const [email, setEmail] = useState("");

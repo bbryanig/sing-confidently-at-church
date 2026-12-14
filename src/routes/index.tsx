@@ -64,6 +64,22 @@ function initializeSalesPixel() {
 }
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Sing Confidently at Church — Daily Skill Lab" },
+      {
+        name: "description",
+        content:
+          "Follow a guided 14-day practice plan with a voice guide, guided audio sessions, and a dedicated practice app designed for church singers.",
+      },
+      { property: "og:title", content: "Sing Confidently at Church — Daily Skill Lab" },
+      {
+        property: "og:description",
+        content:
+          "Follow a guided 14-day practice plan with a voice guide, guided audio sessions, and a dedicated practice app designed for church singers.",
+      },
+    ],
+  }),
   component: function SalesPage() {
     const [pixelReady, setPixelReady] = useState(false);
 

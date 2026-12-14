@@ -75,17 +75,24 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
+    // Content routes override these defaults with page-specific metadata.
+    // Never add og:image or twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Sing Confidently at Church — Daily Skill Lab" },
+      {
+        name: "description",
+        content:
+          "A guided 14-day practice plan for church singers, with a voice guide, guided audio sessions, and a dedicated practice app.",
+      },
+      { name: "author", content: "Daily Skill Lab" },
+      { property: "og:title", content: "Sing Confidently at Church — Daily Skill Lab" },
+      {
+        property: "og:description",
+        content:
+          "A guided 14-day practice plan for church singers, with a voice guide, guided audio sessions, and a dedicated practice app.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
