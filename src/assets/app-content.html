@@ -140,6 +140,24 @@ th{background:var(--soft);font-size:13px;text-transform:uppercase;letter-spacing
 .player .btn.ghost{background:rgba(255,255,255,.12);color:#fff}
 audio{width:100%;margin-top:10px;display:block}
 .audiocard b{display:block;font-size:16px}
+.audio-player{margin:16px 0;padding:16px;min-width:0}
+.audio-player-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.audio-player-head strong{overflow-wrap:anywhere}
+.audio-time{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut);font-size:13px}
+.audio-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:12px}
+.audio-controls .btn{min-width:76px}
+.audio-controls input[type="range"]{width:100%;min-width:0;accent-color:var(--amber-d);padding:0;min-height:36px}
+.audio-status{min-height:24px;margin:10px 0 0;color:var(--mut);font-size:13.5px;overflow-wrap:anywhere}
+.audio-status.error{color:#b42318}
+.audio-track{display:flex;flex-direction:column;gap:8px;min-width:0}
+.audio-track p{overflow-wrap:anywhere}
+.audio-track .btn{width:100%;white-space:normal}
+.audio-track .btn[aria-pressed="true"]{background:var(--navy);color:#fff}
+@media(max-width:420px){
+  .audio-controls{grid-template-columns:1fr 1fr}
+  .audio-controls input[type="range"]{grid-column:1/-1;grid-row:1}
+  .audio-controls .btn{width:100%}
+}
 select,input[type="text"],textarea{font:inherit;color:var(--ink);background:var(--card);
   border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px;width:100%}
 textarea{min-height:72px;resize:vertical}
@@ -259,7 +277,20 @@ footer{color:var(--mut);font-size:13.5px;padding:26px 0 10px;text-align:center}
   </div>
 
   <h2 id="audio-pack" style="margin:28px 0 6px">Guided Audio Exercises</h2>
-  <p class="mut" style="margin-bottom:16px">Seven audio tracks that lead each exercise out loud. Press play right here — no downloads needed.</p>
+  <p class="mut" style="margin-bottom:16px">Choose a track and tap play. Only one track plays at a time.</p>
+  <section class="card audio-player" aria-label="Audio player">
+    <div class="audio-player-head">
+      <strong id="audioNowPlaying">No track selected</strong>
+      <span class="audio-time" id="audioTime">0:00 / 0:00</span>
+    </div>
+    <audio id="exerciseAudio" playsinline preload="metadata"></audio>
+    <div class="audio-controls">
+      <button class="btn sm" id="audioToggle" type="button" disabled>▶ Play</button>
+      <input id="audioProgress" type="range" min="0" max="100" step="0.1" value="0" disabled aria-label="Audio progress">
+      <button class="btn sm ghost" id="audioStop" type="button" disabled>Stop</button>
+    </div>
+    <p class="audio-status" id="audioStatus" role="status" aria-live="polite">Select a track to load it. Playback starts only after you tap Play.</p>
+  </section>
   <div class="grid two" id="audioGrid"></div>
 
   <h2 style="margin:28px 0 14px">Practice Tools</h2>
@@ -681,7 +712,9 @@ document.addEventListener("click",function(e){
   go(b.getAttribute("data-go"),b.getAttribute("data-scroll"));
 });
 
-/* ---------- audio exercise pack ---------- */
+/* ---------- guided audio exercise pack ----------
+   Audio files are intentionally not bundled in this repository yet.
+   Keep the expected names and show a visible error until the real MP3s are added. */
 var TRACKS=[
  ["01-Pitch-Matching-Hear-Hum-Sing-Check.mp3","1 · Pitch Matching","Hear, hum, sing, check — the core loop, led out loud."],
  ["02-Five-Note-Scales-Sing-Back.mp3","2 · Five-Note Scales","Sing-back scales that settle pitch and breath together."],
@@ -692,16 +725,141 @@ var TRACKS=[
  ["07-Breath-Pacing.mp3","7 · Breath Pacing","Timed breathing for steady support to the end of the line."]
 ];
 var audioGrid=document.getElementById("audioGrid");
-TRACKS.forEach(function(t){
-  var d=document.createElement("div");d.className="card audiocard";d.style.margin="0";
-  var b=document.createElement("b");b.textContent=t[1];
-  var p=document.createElement("p");p.className="mut small";p.style.margin="2px 0 0";p.textContent=t[2];
-  var a=document.createElement("audio");a.controls=true;a.preload="metadata";
-  a.src="assets/audio/"+t[0];a.setAttribute("aria-label",t[1]);
-  a.addEventListener("play",function(){
-    document.querySelectorAll("audio").forEach(function(o){if(o!==a)o.pause();});
+var exerciseAudio=document.getElementById("exerciseAudio");
+var audioToggle=document.getElementById("audioToggle");
+var audioStop=document.getElementById("audioStop");
+var audioProgress=document.getElementById("audioProgress");
+var audioTime=document.getElementById("audioTime");
+var audioNowPlaying=document.getElementById("audioNowPlaying");
+var audioStatus=document.getElementById("audioStatus");
+var activeTrack=-1;
+function audioFormatTime(value){
+  if(!Number.isFinite(value)||value<0)return "0:00";
+  var minutes=Math.floor(value/60);
+  var seconds=Math.floor(value%60).toString().padStart(2,"0");
+  return minutes+":"+seconds;
+}
+function audioSetStatus(message,isError){
+  audioStatus.textContent=message;
+  audioStatus.classList.toggle("error",Boolean(isError));
+}
+function audioUpdateProgress(){
+  var duration=exerciseAudio.duration;
+  var current=exerciseAudio.currentTime||0;
+  audioProgress.value=Number.isFinite(duration)&&duration>0?String((current/duration)*100):"0";
+  audioTime.textContent=audioFormatTime(current)+" / "+audioFormatTime(duration);
+}
+function audioUpdateButtons(){
+  var playing=!exerciseAudio.paused&&!exerciseAudio.ended;
+  audioToggle.textContent=playing?"Ⅱ Pause":"▶ Play";
+  audioToggle.setAttribute("aria-label",playing?"Pause current track":"Play current track");
+  TRACKS.forEach(function(track,index){
+    var button=document.getElementById("audio-track-"+index);
+    if(!button)return;
+    var selected=index===activeTrack;
+    button.textContent=selected&&playing?"Ⅱ Pause":"▶ "+(selected?"Resume":"Play track");
+    button.setAttribute("aria-pressed",String(selected&&playing));
   });
-  d.append(b,p,a);audioGrid.append(d);
+}
+function audioPlayRejected(error){
+  if(error&&error.name==="NotAllowedError"){
+    audioSetStatus("Your browser blocked playback. Tap Play again to allow audio.",true);
+  }else if(error&&error.name==="NotSupportedError"){
+    audioSetStatus("This audio file is missing or in an unsupported format. Check that the MP3 exists at "+(activeTrack>=0?"/assets/audio/"+TRACKS[activeTrack][0]:"the expected audio path")+".",true);
+  }else{
+    audioSetStatus("Playback could not start. Check your connection and tap Play to try again.",true);
+  }
+  audioUpdateButtons();
+}
+function audioStart(){
+  if(activeTrack<0)return;
+  var result=exerciseAudio.play();
+  if(result&&typeof result.then==="function")result.then(function(){
+    audioSetStatus("Playing: "+TRACKS[activeTrack][1],false);
+    audioUpdateButtons();
+  }).catch(audioPlayRejected);
+}
+function audioSelectTrack(index){
+  var track=TRACKS[index];
+  if(!track)return;
+  if(activeTrack===index){
+    if(exerciseAudio.paused)audioStart();
+    else{exerciseAudio.pause();audioSetStatus("Paused: "+track[1],false);}
+    return;
+  }
+  exerciseAudio.pause();
+  activeTrack=index;
+  exerciseAudio.removeAttribute("src");
+  exerciseAudio.src="/assets/audio/"+track[0];
+  exerciseAudio.load();
+  audioNowPlaying.textContent=track[1];
+  audioProgress.value="0";
+  audioProgress.disabled=false;
+  audioToggle.disabled=false;
+  audioStop.disabled=false;
+  audioUpdateProgress();
+  audioUpdateButtons();
+  audioSetStatus("Loading "+track[1]+"… If the MP3 has not been uploaded, an unavailable-file message will appear.",false);
+  // Called directly from the user's tap; no autoplay or background playback.
+  audioStart();
+}
+TRACKS.forEach(function(track,index){
+  var card=document.createElement("div");
+  card.className="card audiocard audio-track";
+  card.style.margin="0";
+  var title=document.createElement("b");
+  title.textContent=track[1];
+  var description=document.createElement("p");
+  description.className="mut small";
+  description.style.margin="2px 0 0";
+  description.textContent=track[2];
+  var button=document.createElement("button");
+  button.className="btn sm";
+  button.type="button";
+  button.id="audio-track-"+index;
+  button.textContent="▶ Play track";
+  button.setAttribute("aria-pressed","false");
+  button.addEventListener("click",function(){audioSelectTrack(index);});
+  card.append(title,description,button);
+  audioGrid.append(card);
+});
+audioToggle.addEventListener("click",function(){
+  if(activeTrack<0)return;
+  if(exerciseAudio.paused)audioStart();
+  else exerciseAudio.pause();
+});
+audioStop.addEventListener("click",function(){
+  exerciseAudio.pause();
+  exerciseAudio.currentTime=0;
+  audioUpdateProgress();
+  audioSetStatus("Stopped: "+(activeTrack>=0?TRACKS[activeTrack][1]:"audio"),false);
+  audioUpdateButtons();
+});
+audioProgress.addEventListener("input",function(){
+  if(Number.isFinite(exerciseAudio.duration)&&exerciseAudio.duration>0){
+    exerciseAudio.currentTime=(Number(audioProgress.value)/100)*exerciseAudio.duration;
+    audioUpdateProgress();
+  }
+});
+exerciseAudio.addEventListener("play",audioUpdateButtons);
+exerciseAudio.addEventListener("pause",audioUpdateButtons);
+exerciseAudio.addEventListener("timeupdate",audioUpdateProgress);
+exerciseAudio.addEventListener("loadedmetadata",function(){
+  audioUpdateProgress();
+  audioSetStatus("Ready: "+TRACKS[activeTrack][1]+".",false);
+});
+exerciseAudio.addEventListener("durationchange",audioUpdateProgress);
+exerciseAudio.addEventListener("ended",function(){
+  audioUpdateProgress();
+  audioSetStatus("Finished: "+TRACKS[activeTrack][1]+".",false);
+  audioUpdateButtons();
+});
+exerciseAudio.addEventListener("error",function(){
+  if(activeTrack<0)return;
+  var track=TRACKS[activeTrack];
+  var reason=exerciseAudio.error&&exerciseAudio.error.code===2?"A network error interrupted the request.":"The MP3 could not be loaded (missing file/404 or unsupported response).";
+  audioSetStatus(reason+" Expected URL: /assets/audio/"+track[0]+". Add the original MP3 to public/assets/audio/; no substitute audio is bundled.",true);
+  audioUpdateButtons();
 });
 
 /* ---------- 14-day plan ---------- */
