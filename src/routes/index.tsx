@@ -94,7 +94,7 @@ export const Route = createFileRoute("/")({
 
     return (
       <iframe
-        src="/sales.html"
+        src={`/sales.html${window.location.search}`}
         title="Sing Confidently at Church"
         style={{ border: 0, width: "100%", height: "100dvh", display: "block" }}
       />
