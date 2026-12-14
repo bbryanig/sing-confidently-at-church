@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Use this project's connected Lovable Cloud for backend services; keep generated connection files intact so preview and published deployments share the configured backend.

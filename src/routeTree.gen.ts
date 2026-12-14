@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccessRouteImport } from './routes/access'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as ApiAccessRouteImport } from './routes/api/access'
+import { Route as ApiAppContentRouteImport } from './routes/api/app-content'
+import { Route as ApiHotmartWebhookRouteImport } from './routes/api/hotmart-webhook'
+import { Route as ApiSessionRouteImport } from './routes/api/session'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccessRoute = AccessRouteImport.update({
+  id: '/access',
+  path: '/access',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAccessRoute = ApiAccessRouteImport.update({
+  id: '/api/access',
+  path: '/api/access',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAppContentRoute = ApiAppContentRouteImport.update({
+  id: '/api/app-content',
+  path: '/api/app-content',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHotmartWebhookRoute = ApiHotmartWebhookRouteImport.update({
+  id: '/api/hotmart-webhook',
+  path: '/api/hotmart-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSessionRoute = ApiSessionRouteImport.update({
+  id: '/api/session',
+  path: '/api/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/access': typeof AccessRoute
+  '/app': typeof AppRoute
+  '/api/access': typeof ApiAccessRoute
+  '/api/app-content': typeof ApiAppContentRoute
+  '/api/hotmart-webhook': typeof ApiHotmartWebhookRoute
+  '/api/session': typeof ApiSessionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/access': typeof AccessRoute
+  '/app': typeof AppRoute
+  '/api/access': typeof ApiAccessRoute
+  '/api/app-content': typeof ApiAppContentRoute
+  '/api/hotmart-webhook': typeof ApiHotmartWebhookRoute
+  '/api/session': typeof ApiSessionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/access': typeof AccessRoute
+  '/app': typeof AppRoute
+  '/api/access': typeof ApiAccessRoute
+  '/api/app-content': typeof ApiAppContentRoute
+  '/api/hotmart-webhook': typeof ApiHotmartWebhookRoute
+  '/api/session': typeof ApiSessionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/access'
+    | '/app'
+    | '/api/access'
+    | '/api/app-content'
+    | '/api/hotmart-webhook'
+    | '/api/session'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/access'
+    | '/app'
+    | '/api/access'
+    | '/api/app-content'
+    | '/api/hotmart-webhook'
+    | '/api/session'
+  id:
+    | '__root__'
+    | '/'
+    | '/access'
+    | '/app'
+    | '/api/access'
+    | '/api/app-content'
+    | '/api/hotmart-webhook'
+    | '/api/session'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccessRoute: typeof AccessRoute
+  AppRoute: typeof AppRoute
+  ApiAccessRoute: typeof ApiAccessRoute
+  ApiAppContentRoute: typeof ApiAppContentRoute
+  ApiHotmartWebhookRoute: typeof ApiHotmartWebhookRoute
+  ApiSessionRoute: typeof ApiSessionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/access': {
+      id: '/access'
+      path: '/access'
+      fullPath: '/access'
+      preLoaderRoute: typeof AccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/access': {
+      id: '/api/access'
+      path: '/api/access'
+      fullPath: '/api/access'
+      preLoaderRoute: typeof ApiAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/app-content': {
+      id: '/api/app-content'
+      path: '/api/app-content'
+      fullPath: '/api/app-content'
+      preLoaderRoute: typeof ApiAppContentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/hotmart-webhook': {
+      id: '/api/hotmart-webhook'
+      path: '/api/hotmart-webhook'
+      fullPath: '/api/hotmart-webhook'
+      preLoaderRoute: typeof ApiHotmartWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/session': {
+      id: '/api/session'
+      path: '/api/session'
+      fullPath: '/api/session'
+      preLoaderRoute: typeof ApiSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccessRoute: AccessRoute,
+  AppRoute: AppRoute,
+  ApiAccessRoute: ApiAccessRoute,
+  ApiAppContentRoute: ApiAppContentRoute,
+  ApiHotmartWebhookRoute: ApiHotmartWebhookRoute,
+  ApiSessionRoute: ApiSessionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
