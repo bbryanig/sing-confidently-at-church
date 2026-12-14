@@ -8,7 +8,37 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
-<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1721500886195229');fbq('track','PageView');fbq('track','ViewContent',{content_name:'Sing Confidently at Church',value:14.90,currency:'USD'});</script>
+<script>
+(function (f, b, e, v, n, t, s) {
+  if (!f.fbq) {
+    n = f.fbq = function () {
+      n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+    };
+    if (!f._fbq) f._fbq = n;
+    n.push = n;
+    n.loaded = true;
+    n.version = '2.0';
+    n.queue = [];
+    t = b.createElement(e);
+    t.async = true;
+    t.src = v;
+    s = b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t, s);
+  }
+
+  if (!f.__SCAC_META_PIXEL_INITIALIZED) {
+    f.fbq('init', '1721500886195229');
+    f.fbq('track', 'PageView');
+    f.fbq('track', 'ViewContent', {
+      content_name: 'Sing Confidently at Church',
+      content_type: 'product',
+      value: 14.90,
+      currency: 'USD'
+    });
+    f.__SCAC_META_PIXEL_INITIALIZED = true;
+  }
+})(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+</script>
 <style>/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
 @layer properties;
 @layer theme, base, components, utilities;
@@ -3517,14 +3547,23 @@ details.faq p{margin-top:12px;color:var(--muted-foreground)}
 <div class="sticky-buy"><a class="buy" href="https://pay.hotmart.com/N108948141G?checkoutMode=10">Get Instant Access — US$14.90</a></div>
 <script>
 (function () {
-  var buttons = document.querySelectorAll('a.buy');
-  for (var i = 0; i < buttons.length; i++) {
-    buttons[i].addEventListener('click', function () {
-      if (typeof fbq === 'function') {
-        fbq('track', 'InitiateCheckout', { value: 14.90, currency: 'USD' });
-      }
-    });
-  }
+  if (window.__SCAC_INITIATE_CHECKOUT_HANDLER) return;
+  window.__SCAC_INITIATE_CHECKOUT_HANDLER = true;
+
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    var purchaseLink = target && target.closest
+      ? target.closest('a.buy, button.buy')
+      : null;
+
+    if (purchaseLink && typeof window.fbq === 'function') {
+      window.fbq('track', 'InitiateCheckout', {
+        content_name: 'Sing Confidently at Church',
+        value: 14.90,
+        currency: 'USD'
+      });
+    }
+  }, true);
 })();
 </script>
 </body>
