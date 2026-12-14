@@ -8,6 +8,13 @@
       "when": 1797211335064,
       "tag": "0000_authorized_access",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797219250298,
+      "tag": "0001_access_per_email_and_product",
+      "breakpoints": true
     }
   ]
 }

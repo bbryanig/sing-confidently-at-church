@@ -30,3 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Use this project's connected Lovable Cloud for backend services; keep generated connection files intact so preview and published deployments share the configured backend.
+- Purchase entitlements use the composite key (email, product_id) in authorized_access; grant and revoke only the event's product so extras never overwrite or remove the main purchase.
+- Keep fixed order-bump lessons in src/lib/bumps/*.server.ts, dynamically imported only after session, main-product and specific-product checks; browser code receives no paid lesson through the main HTML or public assets.
+- Read bump IDs from server environment per request and reject missing, malformed, duplicate or main-product IDs to fail closed on configuration mistakes.
+- Keep the legacy Hotmart webhook URL compatible, sharing its verified handler with /api/public/hotmart-webhook so external deliveries can bypass site visibility gates without bypassing token verification.
+- Persist only checklist checkbox states on the device, under an account-scoped key; never cache paid lesson HTML or use device state as authorization.

@@ -163,6 +163,7 @@ label.f span{display:block;margin-bottom:5px}
 .progressline .bar{flex:1;background:var(--soft);margin:0}
 .progressline .bar i{background:var(--good)}
 footer{color:var(--mut);font-size:13.5px;padding:26px 0 10px;text-align:center}
+.bump-checks{display:grid;gap:10px;margin:16px 0}.bump-checks label{display:flex;align-items:flex-start;gap:12px;padding:10px;background:var(--soft);border-radius:10px}.bump-checks input{flex:none;width:22px;height:22px;accent-color:var(--good);margin-top:2px}.bump-content{margin-top:18px}.bump-content[hidden]{display:none}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
 </style>
@@ -207,6 +208,7 @@ footer{color:var(--mut);font-size:13.5px;padding:26px 0 10px;text-align:center}
     </ol>
   </div>
 
+  <div class="card" style="margin-top:18px"><h3>Purchased Extras</h3><button class="btn sm ghost" data-go="more" data-scroll="purchased-extras">View Purchased Extras</button></div>
   <h2 style="margin:26px 0 6px">Everything inside</h2>
   <p class="mut" style="margin-bottom:16px">Three layers that work together: the guide teaches the method, the guided sessions lead you out loud, and the tools turn it into a daily routine.</p>
   <div class="grid two">
@@ -623,6 +625,17 @@ footer{color:var(--mut);font-size:13.5px;padding:26px 0 10px;text-align:center}
     <div class="callout"><h3>Practice task</h3><p style="margin:0">Prepare one audition song and one harmony line to performance standard, recorded and reviewed.</p></div>
     <p>Technique serves the song, and the song serves the people. Keep expanding your range, your craft and your leadership with the same patience that built your pitch: small, regular, honest practice, recorded and reviewed. That is how a dependable worship singer becomes a trusted worship leader.</p>
   </div></details>
+
+  <section id="purchased-extras" style="margin-top:28px" aria-labelledby="extras-heading">
+    <div class="viewhead"><h2 id="extras-heading">Purchased Extras</h2><p>Each extra is available only with its own approved purchase.</p></div>
+    <div id="bump-cards">
+      <article class="card" data-bump="worship-without-fear"><h3>Worship Without Fear</h3><p class="mut" data-bump-status>Locked — requires an approved purchase of this extra.</p></article>
+      <article class="card" data-bump="voice-lesson"><h3>Your Voice in One Lesson</h3><p class="mut" data-bump-status>Locked — requires an approved purchase of this extra.</p></article>
+      <article class="card" data-bump="worship-checklist"><h3>Worship Preparation Checklist</h3><p class="mut" data-bump-status>Locked — requires an approved purchase of this extra.</p></article>
+    </div>
+    <button class="btn sm ghost" id="refresh-bumps">Check purchases again</button>
+    <p class="mut small" id="bump-refresh-status" role="status"></p>
+  </section>
 </section>
 
 <footer>
@@ -1108,6 +1121,76 @@ document.getElementById("pauseBtn").addEventListener("click",function(){
     if(paused)speechSynthesis.pause();else speechSynthesis.resume();
   }
 });
+
+/* ---------- individually protected purchased extras ---------- */
+var bumpCards=Array.from(document.querySelectorAll("[data-bump]"));
+function lockBump(card){
+  card.querySelector("[data-bump-status]").textContent="Locked — requires an approved purchase of this extra.";
+  card.querySelectorAll("[data-open-bump],.bump-content").forEach(function(el){el.remove();});
+}
+async function refreshBumps(){
+  var message=document.getElementById("bump-refresh-status");
+  message.textContent="Checking purchases…";
+  // Clear delivered content on revalidation rather than retaining a stale unlocked copy.
+  bumpCards.forEach(lockBump);
+  try{
+    var response=await fetch("/api/bump-access",{cache:"no-store",credentials:"same-origin"});
+    if(!response.ok)throw new Error("access");
+    var data=await response.json();
+    bumpCards.forEach(function(card){
+      var slug=card.getAttribute("data-bump");
+      if(!data.access||data.access[slug]!==true)return;
+      card.querySelector("[data-bump-status]").textContent="Purchased — available for your purchase email.";
+      var button=document.createElement("button");button.className="btn sm";
+      button.setAttribute("data-open-bump","");button.textContent="Open "+card.querySelector("h3").textContent;
+      button.addEventListener("click",function(){openBump(card,slug,button);});card.append(button);
+    });
+    message.textContent="Purchases checked.";
+  }catch(error){message.textContent="Access could not be verified. Extras remain locked. Try again.";}
+}
+function setupBumpChecklist(content,key){
+  if(!key)return;
+  var state={};var status=content.querySelector("[data-checklist-status]");
+  try{state=JSON.parse(localStorage.getItem(key)||"{}");if(!state||typeof state!=="object")state={};}
+  catch(error){status.textContent="Saved state could not be read. Checkboxes are usable for this visit.";}
+  var boxes=Array.from(content.querySelectorAll("[data-check]"));
+  function save(){
+    try{localStorage.setItem(key,JSON.stringify(state));status.textContent="Saved on this device.";}
+    catch(error){status.textContent="Device storage is unavailable. Changes last only for this visit.";}
+  }
+  boxes.forEach(function(box){
+    box.checked=state[box.getAttribute("data-check")]===true;
+    box.addEventListener("change",function(){state[box.getAttribute("data-check")]=box.checked;save();});
+  });
+  content.querySelector("[data-checklist-reset]").addEventListener("click",function(){
+    if(!window.confirm("Reset all checkboxes for the next service?"))return;
+    state={};boxes.forEach(function(box){box.checked=false;});save();
+  });
+}
+async function openBump(card,slug,button){
+  var old=card.querySelector(".bump-content");
+  if(old){old.remove();button.textContent="Open "+card.querySelector("h3").textContent;return;}
+  button.disabled=true;button.textContent="Checking access…";
+  try{
+    // Never trust the card status: every content request checks both purchases on the server.
+    var response=await fetch("/api/bumps/"+slug,{cache:"no-store",credentials:"same-origin"});
+    if(response.status===401||response.status===403){lockBump(card);return;}
+    if(!response.ok)throw new Error("content");
+    var data=await response.json();
+    if(typeof data.html!=="string")throw new Error("content");
+    if(!button.isConnected)return;
+    var content=document.createElement("div");content.className="bump-content";
+    // Only fixed editorial HTML from the protected server, never buyer-supplied input.
+    content.innerHTML=data.html;card.append(content);
+    if(slug==="worship-checklist")setupBumpChecklist(content,data.checklistKey);
+    button.textContent="Close "+card.querySelector("h3").textContent;
+  }catch(error){card.querySelector("[data-bump-status]").textContent="Content could not be loaded. Try opening again.";button.textContent="Open "+card.querySelector("h3").textContent;}
+  finally{button.disabled=false;}
+}
+document.getElementById("refresh-bumps").addEventListener("click",refreshBumps);
+window.addEventListener("pageshow",function(event){if(event.persisted)refreshBumps();});
+window.addEventListener("focus",refreshBumps);
+refreshBumps();
 
 selectSession(0);
 go("home");

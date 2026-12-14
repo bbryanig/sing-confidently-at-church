@@ -30,30 +30,30 @@ async function rest(path: string, init: RequestInit): Promise<Response | null> {
     ...init,
     headers: {
       apikey: cfg.key,
-      Authorization: `Bearer ${cfg.key}`,
+      ...(!cfg.key.startsWith("sb_secret_") ? { Authorization: `Bearer ${cfg.key}` } : {}),
       "Content-Type": "application/json",
       ...(init.headers ?? {}),
     },
-  });
+  }).catch(() => null);
 }
 
-export async function grantAccess(email: string): Promise<boolean> {
-  const res = await rest("authorized_access?on_conflict=email", {
+export async function grantAccess(email: string, productId: string = PRODUCT_ID): Promise<boolean> {
+  const res = await rest("authorized_access?on_conflict=email,product_id", {
     method: "POST",
     headers: { Prefer: "resolution=merge-duplicates" },
-    body: JSON.stringify({ email, product_id: PRODUCT_ID, updated_at: new Date().toISOString() }),
+    body: JSON.stringify({ email, product_id: productId, updated_at: new Date().toISOString() }),
   });
   return !!res && res.ok;
 }
 
-export async function revokeAccess(email: string): Promise<boolean> {
-  const res = await rest(`authorized_access?email=eq.${encodeURIComponent(email)}`, { method: "DELETE" });
+export async function revokeAccess(email: string, productId: string = PRODUCT_ID): Promise<boolean> {
+  const res = await rest(`authorized_access?email=eq.${encodeURIComponent(email)}&product_id=eq.${encodeURIComponent(productId)}`, { method: "DELETE" });
   return !!res && res.ok;
 }
 
-export async function hasAccess(email: string): Promise<boolean> {
+export async function hasAccess(email: string, productId: string = PRODUCT_ID): Promise<boolean> {
   const res = await rest(
-    `authorized_access?email=eq.${encodeURIComponent(email)}&product_id=eq.${PRODUCT_ID}&select=email`,
+    `authorized_access?email=eq.${encodeURIComponent(email)}&product_id=eq.${encodeURIComponent(productId)}&select=email`,
     { method: "GET" },
   );
   if (!res || !res.ok) return false;

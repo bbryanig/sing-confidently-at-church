@@ -14,8 +14,13 @@ import { Route as AccessRouteImport } from './routes/access'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as ApiAccessRouteImport } from './routes/api/access'
 import { Route as ApiAppContentRouteImport } from './routes/api/app-content'
+import { Route as ApiBumpAccessRouteImport } from './routes/api/bump-access'
 import { Route as ApiHotmartWebhookRouteImport } from './routes/api/hotmart-webhook'
 import { Route as ApiSessionRouteImport } from './routes/api/session'
+import { Route as ApiBumpsVoiceLessonRouteImport } from './routes/api/bumps/voice-lesson'
+import { Route as ApiBumpsWorshipChecklistRouteImport } from './routes/api/bumps/worship-checklist'
+import { Route as ApiBumpsWorshipWithoutFearRouteImport } from './routes/api/bumps/worship-without-fear'
+import { Route as ApiPublicHotmartWebhookRouteImport } from './routes/api/public/hotmart-webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -42,6 +47,11 @@ const ApiAppContentRoute = ApiAppContentRouteImport.update({
   path: '/api/app-content',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBumpAccessRoute = ApiBumpAccessRouteImport.update({
+  id: '/api/bump-access',
+  path: '/api/bump-access',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHotmartWebhookRoute = ApiHotmartWebhookRouteImport.update({
   id: '/api/hotmart-webhook',
   path: '/api/hotmart-webhook',
@@ -52,6 +62,28 @@ const ApiSessionRoute = ApiSessionRouteImport.update({
   path: '/api/session',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBumpsVoiceLessonRoute = ApiBumpsVoiceLessonRouteImport.update({
+  id: '/api/bumps/voice-lesson',
+  path: '/api/bumps/voice-lesson',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBumpsWorshipChecklistRoute =
+  ApiBumpsWorshipChecklistRouteImport.update({
+    id: '/api/bumps/worship-checklist',
+    path: '/api/bumps/worship-checklist',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiBumpsWorshipWithoutFearRoute =
+  ApiBumpsWorshipWithoutFearRouteImport.update({
+    id: '/api/bumps/worship-without-fear',
+    path: '/api/bumps/worship-without-fear',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHotmartWebhookRoute = ApiPublicHotmartWebhookRouteImport.update({
+  id: '/api/public/hotmart-webhook',
+  path: '/api/public/hotmart-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -59,8 +91,13 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRoute
   '/api/access': typeof ApiAccessRoute
   '/api/app-content': typeof ApiAppContentRoute
+  '/api/bump-access': typeof ApiBumpAccessRoute
   '/api/hotmart-webhook': typeof ApiHotmartWebhookRoute
   '/api/session': typeof ApiSessionRoute
+  '/api/bumps/voice-lesson': typeof ApiBumpsVoiceLessonRoute
+  '/api/bumps/worship-checklist': typeof ApiBumpsWorshipChecklistRoute
+  '/api/bumps/worship-without-fear': typeof ApiBumpsWorshipWithoutFearRoute
+  '/api/public/hotmart-webhook': typeof ApiPublicHotmartWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -68,8 +105,13 @@ export interface FileRoutesByTo {
   '/app': typeof AppRoute
   '/api/access': typeof ApiAccessRoute
   '/api/app-content': typeof ApiAppContentRoute
+  '/api/bump-access': typeof ApiBumpAccessRoute
   '/api/hotmart-webhook': typeof ApiHotmartWebhookRoute
   '/api/session': typeof ApiSessionRoute
+  '/api/bumps/voice-lesson': typeof ApiBumpsVoiceLessonRoute
+  '/api/bumps/worship-checklist': typeof ApiBumpsWorshipChecklistRoute
+  '/api/bumps/worship-without-fear': typeof ApiBumpsWorshipWithoutFearRoute
+  '/api/public/hotmart-webhook': typeof ApiPublicHotmartWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -78,8 +120,13 @@ export interface FileRoutesById {
   '/app': typeof AppRoute
   '/api/access': typeof ApiAccessRoute
   '/api/app-content': typeof ApiAppContentRoute
+  '/api/bump-access': typeof ApiBumpAccessRoute
   '/api/hotmart-webhook': typeof ApiHotmartWebhookRoute
   '/api/session': typeof ApiSessionRoute
+  '/api/bumps/voice-lesson': typeof ApiBumpsVoiceLessonRoute
+  '/api/bumps/worship-checklist': typeof ApiBumpsWorshipChecklistRoute
+  '/api/bumps/worship-without-fear': typeof ApiBumpsWorshipWithoutFearRoute
+  '/api/public/hotmart-webhook': typeof ApiPublicHotmartWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -89,8 +136,13 @@ export interface FileRouteTypes {
     | '/app'
     | '/api/access'
     | '/api/app-content'
+    | '/api/bump-access'
     | '/api/hotmart-webhook'
     | '/api/session'
+    | '/api/bumps/voice-lesson'
+    | '/api/bumps/worship-checklist'
+    | '/api/bumps/worship-without-fear'
+    | '/api/public/hotmart-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -98,8 +150,13 @@ export interface FileRouteTypes {
     | '/app'
     | '/api/access'
     | '/api/app-content'
+    | '/api/bump-access'
     | '/api/hotmart-webhook'
     | '/api/session'
+    | '/api/bumps/voice-lesson'
+    | '/api/bumps/worship-checklist'
+    | '/api/bumps/worship-without-fear'
+    | '/api/public/hotmart-webhook'
   id:
     | '__root__'
     | '/'
@@ -107,8 +164,13 @@ export interface FileRouteTypes {
     | '/app'
     | '/api/access'
     | '/api/app-content'
+    | '/api/bump-access'
     | '/api/hotmart-webhook'
     | '/api/session'
+    | '/api/bumps/voice-lesson'
+    | '/api/bumps/worship-checklist'
+    | '/api/bumps/worship-without-fear'
+    | '/api/public/hotmart-webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -117,8 +179,13 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRoute
   ApiAccessRoute: typeof ApiAccessRoute
   ApiAppContentRoute: typeof ApiAppContentRoute
+  ApiBumpAccessRoute: typeof ApiBumpAccessRoute
   ApiHotmartWebhookRoute: typeof ApiHotmartWebhookRoute
   ApiSessionRoute: typeof ApiSessionRoute
+  ApiBumpsVoiceLessonRoute: typeof ApiBumpsVoiceLessonRoute
+  ApiBumpsWorshipChecklistRoute: typeof ApiBumpsWorshipChecklistRoute
+  ApiBumpsWorshipWithoutFearRoute: typeof ApiBumpsWorshipWithoutFearRoute
+  ApiPublicHotmartWebhookRoute: typeof ApiPublicHotmartWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -158,6 +225,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAppContentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/bump-access': {
+      id: '/api/bump-access'
+      path: '/api/bump-access'
+      fullPath: '/api/bump-access'
+      preLoaderRoute: typeof ApiBumpAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/hotmart-webhook': {
       id: '/api/hotmart-webhook'
       path: '/api/hotmart-webhook'
@@ -172,6 +246,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSessionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/bumps/voice-lesson': {
+      id: '/api/bumps/voice-lesson'
+      path: '/api/bumps/voice-lesson'
+      fullPath: '/api/bumps/voice-lesson'
+      preLoaderRoute: typeof ApiBumpsVoiceLessonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/bumps/worship-checklist': {
+      id: '/api/bumps/worship-checklist'
+      path: '/api/bumps/worship-checklist'
+      fullPath: '/api/bumps/worship-checklist'
+      preLoaderRoute: typeof ApiBumpsWorshipChecklistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/bumps/worship-without-fear': {
+      id: '/api/bumps/worship-without-fear'
+      path: '/api/bumps/worship-without-fear'
+      fullPath: '/api/bumps/worship-without-fear'
+      preLoaderRoute: typeof ApiBumpsWorshipWithoutFearRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hotmart-webhook': {
+      id: '/api/public/hotmart-webhook'
+      path: '/api/public/hotmart-webhook'
+      fullPath: '/api/public/hotmart-webhook'
+      preLoaderRoute: typeof ApiPublicHotmartWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -181,8 +283,13 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRoute,
   ApiAccessRoute: ApiAccessRoute,
   ApiAppContentRoute: ApiAppContentRoute,
+  ApiBumpAccessRoute: ApiBumpAccessRoute,
   ApiHotmartWebhookRoute: ApiHotmartWebhookRoute,
   ApiSessionRoute: ApiSessionRoute,
+  ApiBumpsVoiceLessonRoute: ApiBumpsVoiceLessonRoute,
+  ApiBumpsWorshipChecklistRoute: ApiBumpsWorshipChecklistRoute,
+  ApiBumpsWorshipWithoutFearRoute: ApiBumpsWorshipWithoutFearRoute,
+  ApiPublicHotmartWebhookRoute: ApiPublicHotmartWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
