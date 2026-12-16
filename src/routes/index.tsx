@@ -66,21 +66,21 @@ function initializeSalesPixel() {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Sing Confidently at Church — Daily Skill Lab" },
+      { title: "Offer Unavailable — Daily Skill Lab" },
       {
         name: "description",
         content:
-          "Follow a guided 14-day practice plan with a voice guide, guided audio sessions, and a dedicated practice app designed for church singers.",
+          "This offer is no longer available. Existing customers can access their purchased app using their purchase email.",
       },
-      { property: "og:title", content: "Sing Confidently at Church — Daily Skill Lab" },
+      { property: "og:title", content: "Offer Unavailable — Daily Skill Lab" },
       {
         property: "og:description",
         content:
-          "Follow a guided 14-day practice plan with a voice guide, guided audio sessions, and a dedicated practice app designed for church singers.",
+          "This offer is no longer available. Existing customers can access their purchased app using their purchase email.",
       },
     ],
   }),
-  component: function SalesPage() {
+  component: function ClosedOfferPage() {
     const [pixelReady, setPixelReady] = useState(false);
 
     useEffect(() => {
@@ -88,14 +88,13 @@ export const Route = createFileRoute("/")({
       setPixelReady(true);
     }, []);
 
-    // Mount only after the parent owns the pixel, so the iframe can reliably
-    // detect the shared owner flag and avoid sending duplicate PageView events.
+    // Keep the existing parent/iframe Pixel ownership guard intact.
     if (!pixelReady) return null;
 
     return (
       <iframe
         src={`/sales.html${window.location.search}`}
-        title="Sing Confidently at Church"
+        title="Offer unavailable"
         style={{ border: 0, width: "100%", height: "100dvh", display: "block" }}
       />
     );
